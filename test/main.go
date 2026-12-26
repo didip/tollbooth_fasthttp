@@ -1,10 +1,8 @@
 package main
 
 import (
-	"time"
-
-	"github.com/didip/tollbooth"
-	"github.com/didip/tollbooth/thirdparty/tollbooth_fasthttp"
+	"github.com/didip/tollbooth/v9"
+	"github.com/didip/tollbooth_fasthttp"
 	"github.com/valyala/fasthttp"
 )
 
@@ -14,14 +12,14 @@ func main() {
 		case "/hello":
 			helloHandler(ctx)
 		default:
-			ctx.Error("Unsupporterd path", fasthttp.StatusNotFound)
+			ctx.Error("Unsupported path", fasthttp.StatusNotFound)
 		}
 	}
 
-	// Create a limiter struct.
-	limiter := tollbooth.NewLimiter(1, time.Second)
+	// Create a limiter that allows 1 request per second.
+	lmt := tollbooth.NewLimiter(1, nil)
 
-	fasthttp.ListenAndServe(":4444", tollbooth_fasthttp.LimitHandler(requestHandler, limiter))
+	fasthttp.ListenAndServe(":4444", tollbooth_fasthttp.LimitHandler(requestHandler, lmt))
 }
 
 func helloHandler(ctx *fasthttp.RequestCtx) {
